@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.log
+
+# Exclude local deliverables, Word temp lock files, and personal credentials template
+*.pdf
+*.docx
+~$*
+04-appendix-credentials.md
+
+# Generated blind human annotation packets
+03-auto-eval-prototype/samples/blind_human_eval_packet.md
+03-auto-eval-prototype/samples/blind_human_eval_template.json
+03-auto-eval-prototype/samples/blind_decode_key.json

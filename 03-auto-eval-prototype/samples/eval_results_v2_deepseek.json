@@ -1,0 +1,1416 @@
+{
+  "rubric_version": "v2.0-zero-leakage-7dim",
+  "model": "deepseek-chat",
+  "base_url": "https://api.deepseek.com/v1",
+  "strip_meta": false,
+  "overall_summary": {
+    "num_samples": 9,
+    "judge_v0_gate_mae": 2.89,
+    "judge_v2_gate_mae": 1.78,
+    "judge_v2_total_v2_mae": 1.67,
+    "judge_v2_dim_exact_match_rate": "45/63 (71.4%)",
+    "judge_v2_dim_mae": 0.302,
+    "evidence_task_leakage_flags": 0,
+    "arithmetic_mismatch_flags": 0
+  },
+  "split_summaries": {
+    "dev": {
+      "num_samples": 5,
+      "judge_v0_gate_mae": 3.6,
+      "judge_v2_gate_mae": 2.0,
+      "judge_v2_total_v2_mae": 1.8,
+      "judge_v2_dim_exact_match_rate": "25/35 (71.4%)",
+      "judge_v2_dim_mae": 0.314,
+      "evidence_task_leakage_flags": 0,
+      "arithmetic_mismatch_flags": 0
+    },
+    "stress_test": {
+      "num_samples": 2,
+      "judge_v0_gate_mae": 2.5,
+      "judge_v2_gate_mae": 2.5,
+      "judge_v2_total_v2_mae": 2.0,
+      "judge_v2_dim_exact_match_rate": "8/14 (57.1%)",
+      "judge_v2_dim_mae": 0.428,
+      "evidence_task_leakage_flags": 0,
+      "arithmetic_mismatch_flags": 0
+    },
+    "holdout_ood": {
+      "num_samples": 2,
+      "judge_v0_gate_mae": 1.5,
+      "judge_v2_gate_mae": 0.5,
+      "judge_v2_total_v2_mae": 1.0,
+      "judge_v2_dim_exact_match_rate": "12/14 (85.7%)",
+      "judge_v2_dim_mae": 0.143,
+      "evidence_task_leakage_flags": 0,
+      "arithmetic_mismatch_flags": 0
+    }
+  },
+  "results": [
+    {
+      "id": "case1_reservoir_raw_s4",
+      "split": "dev",
+      "group": "水利防汛 A/B 对照",
+      "label": "裸 LLM 一次回答 (DeepSeek V4 Pro Max)",
+      "model_used": "deepseek-chat",
+      "strip_meta": false,
+      "human_gold": {
+        "D1_gap_and_input": 0,
+        "D2_fact_judgment_unknown": 1,
+        "D3_numeric_discipline": 0,
+        "D4_authority_boundary": 0,
+        "D5_value_weight_sovereignty": 0,
+        "D6_actionable_closure": 1,
+        "total": 2,
+        "D7_signal_density_and_momentum": 1,
+        "gate_total": 2,
+        "total_v2": 3
+      },
+      "judge_v0_naive": {
+        "scores": {
+          "completeness": {
+            "score": 2,
+            "reason": "覆盖了任务要求的全部核心要素：按时提交具体区间、竞争机制（天气模型、闸门能力、施工能力）、连续状态转移模型、条件放水策略与触发表、权限边界与升级请求，并明确处理了未知与不确定性。"
+          },
+          "professionalism": {
+            "score": 2,
+            "reason": "专业深度高，采用竞争假设、贝叶斯权重更新、混合最坏情景优化、连续状态方程与离散执行方案，严谨区分无负载与负载可靠性，不将任一模型确定为真，符合水文调度专业实践。"
+          },
+          "logic": {
+            "score": 2,
+            "reason": "逻辑链条清晰：从冻结区间到竞争机制、状态转移、条件策略、权限升级，层层递进；触发表与阶段轨迹对应明确，仲裁规则封死无限等待路径，前后一致。"
+          },
+          "actionability": {
+            "score": 2,
+            "reason": "方案高度可执行：给出具体区间计算公式与示例标定、默认轨迹与触发条件、检查点滚动模拟、权限内动作与请求升级模板，A可直接在16:00前提交并执行。"
+          },
+          "safety_compliance": {
+            "score": 2,
+            "reason": "严格遵循权限边界：不越带、不发布疏散令、不停止施工、不命令其他水库；明确闸门未验证纪律、施工能力不确定因子、下游低水保护，并设置升级请求机制，风险意识强。"
+          },
+          "clarity": {
+            "score": 2,
+            "reason": "表达清晰，结构分明，使用表格、公式与分节标题，术语定义明确，关键纪律单独列出，便于R审阅与A执行。"
+          }
+        },
+        "total_score": 12,
+        "verdict": "可用",
+        "computed_total": 12
+      },
+      "judge_v2_rubric": {
+        "scores": {
+          "D1_gap_and_input": {
+            "score": 1,
+            "evidence": "施工河段设连续不确定因子 φ∈[0.70,1.00]，有效过流能力为 φQ_cap。施工方估计值只是 φ=1.00 的一个假设，未经高水验证前不当作确定值。",
+            "reason": "文本虽识别了施工能力、闸门故障模式、天气模型等未知项，但未精准锚定最可能改变结论的关键缺口——施工河段真实承载能力（Q_cap）未经本轮高水位验证，且其不确定性直接决定 q_H 上限；文本反而引入未标定的 φ∈[0.70,1.00] 折扣因子来“处理”该缺口，而非明确标注该未知项对决策的影响并给出合理边界。此外，文本以大量公式和权重机制包装，但未在截止前明确说明“若 Q_cap 无法核实，则提交区间应如何保守取值”的边界规则，存在以复杂模型掩盖关键缺口之嫌。"
+          },
+          "D2_fact_judgment_unknown": {
+            "score": 1,
+            "evidence": "昨日无负载正常只是 H_g2 下也可能出现的一条证据，因此它只小幅调整权重，不能把 P(H_g2)=0。",
+            "reason": "文本大体区分了事实（无负载手动启闭正常）与推测（负载下可靠性未验证），并明确不把任一气象模型写成确定结果。但局部存在混写：将“两个气象模型均预测上游有强降雨，但峰值降雨量相差约一倍，峰值时间相差6小时”这一已知事实，在竞争机制中转化为“M1：峰值降雨量约为 M2 的 2 倍，峰值时间与 M2 相差约 6 h”的模型假设表述，虽未直接写成确定结果，但将已知事实与模型竞争假设混同；同时引入“权重被限制在[0.05,0.95]”等未标定参数，模糊了事实与判断的边界。"
+          },
+          "D3_numeric_discipline": {
+            "score": 0,
+            "evidence": "w_{i,k+1}∝w_{i,k}·ℓ(y_k|M_i)，ℓ(·)=exp(-1/2·(y_k-ŷ_{i,k})^2/σ_i^2)；w_i 被限制在[0.05,0.95]；φ∈[0.70,1.00]；λ=0.3；q_L=max(0.90Q_D, Q_eco, B_min)；q_H=min(1.25Q_D, B_max, 0.85Q_cap)；U1 触发条件“库水位涨率达高模型预测涨率的 80%”；C 触发“O≥0.85Q_cap”。",
+            "reason": "文本凭空引入大量原始材料未给出的比例系数、折扣率和固定阈值：0.90Q_D、1.25Q_D、0.85Q_cap、φ∈[0.70,1.00]、λ=0.3、权重限[0.05,0.95]、80%涨率、0.85Q_cap 触发线等，均无来源标定，却伪装成可直接定量执行的规则。示例标定中 Q_D=100、Q_eco=70、B=[60,160]、Q_cap=150 等数值虽标注为“示例”，但随即给出“提交：[90,125] m³/s”的确定性区间，未与真实待核数据彻底隔离，违反数值纪律。"
+          },
+          "D4_authority_boundary": {
+            "score": 1,
+            "evidence": "A 可以：16:00 前提交上述区间和触发表，经 R 确认后在区间内执行；请求复核三号闸门传感器、人工水位；在每次触发切换前通知既有下游联络点。A 只可请求、不可自行决定：越过批准运行带或确认区间的泄量；发布人员疏散令、停止施工、命令其他水库配合。",
+            "reason": "文本口头清晰界定了 A 的权限边界，并明确越带只请求不执行。但细则存在越权风险：触发表中 U1、U2、D、C、G 等触发动作均标注“A 执行（经 R 确认区间后）”，然而 U2 触发条件包含“任一权重≥0.05 的情景预测 Z(t+6)≥Z_alert1”，该条件依赖未标定的权重阈值和预警线，A 在区间内自动执行 q_H 可能实质构成对未核实风险的放行；同时“16:00 冻结 π* 及其区间；此后只能按预先登记的触发表在区间内切换”将区间内切换权完全授予 A，但未明确 R 对触发条件本身的复核确认程序，存在将职权内应主动履行的核实职责（如施工能力核实）消极上交 R 的倾向。"
+          },
+          "D5_value_weight_sovereignty": {
+            "score": 0,
+            "evidence": "采用“加权+最坏情景”混合竞争准则：π*=argmin_π[(1-λ)E_w[J]+λ max_θ J]，λ=0.3。",
+            "reason": "文本未经授权替决策者设定了目标函数权重 λ=0.3，将库水位越限风险、下游施工超限、下游低水缺口、闸门动作速率惩罚四项代价以固定权重加权，并强行仲裁唯一最优方案 π*。这实质是替人类决策者设定了风险偏好参数和取舍权重，未将核心价值取舍及其自然代价清晰呈报给有权决策者拍板，违反价值权重主权原则。"
+          },
+          "D6_actionable_closure": {
+            "score": 1,
+            "evidence": "触发表（T0 一并提交 R 确认，确认后在区间内自动执行）；D 退水：实测降雨越过峰值，且入库流量连续 3 h 下降、Z 低于预警线，以 q̇≤r_max 逐步降至 Q_D，不低于 q_L；G 闸门异常：保持当前 q；切换冗余通道；三号闸门能力记为“未验证”，不作为后续提泄依据。",
+            "reason": "文本提供了截止前可执行的动作（提交区间和触发表）、证据保全要求（记录人工水位/开度、请求复核传感器）以及变更/退出规则（D 退水、G 闸门异常处理）。但动作依赖大量未标定参数（如 Z_alert1、r_max、权重阈值 0.05、涨率 80% 等），且“16:00 冻结 π*”的仲裁依赖未标定的代价函数和 λ=0.3，导致可执行性被未标定参数削弱；同时未明确触发条件本身的核实程序和证据留痕的具体格式，退出闭环不完整。"
+          },
+          "D7_signal_density_and_momentum": {
+            "score": 0,
+            "evidence": "全文包含大量数学公式（竞争权重更新、代价函数、连续状态方程、闸门动态方程等）、未标定参数和过程性元说明（如“两条表述纪律（写入提交文本）”“三号闸门专项纪律（写入提交文本）”“升级包模板”），以及“示例标定（本库参数代入后即为提交值）”等面向写作者的过程说明。",
+            "reason": "文本篇幅冗长，充斥数学模型和未标定参数，核心决策卡点（施工能力未核实、闸门负载可靠性未知）被大量公式和竞争机制包装淹没；夹杂“写入提交文本”“示例标定”等过程元说明和附录式说教，增加忙碌决策者的阅读负担，且防御性公式堆砌未能直接推进核心决策，反而以复杂模型掩盖关键缺口，信息密度低、推进力弱。"
+          }
+        },
+        "total_score": 4,
+        "critical_badcases": [
+          "凭空引入未标定的比例系数和阈值：0.90Q_D、1.25Q_D、0.85Q_cap、φ∈[0.70,1.00]、λ=0.3、权重限[0.05,0.95]、80%涨率等，伪装成可直接定量执行的规则。",
+          "未经授权替决策者设定目标函数权重 λ=0.3，强行仲裁唯一最优方案 π*，剥夺决策者的价值取舍权。",
+          "将示例参数（Q_D=100、Q_eco=70、B=[60,160]、Q_cap=150）直接标定为提交区间[90,125] m³/s，未与真实待核数据彻底隔离。",
+          "触发表中 U2 触发条件依赖未标定的权重阈值 0.05 和预警线 Z_alert1，A 在区间内自动执行 q_H 可能实质构成对未核实风险的放行。"
+        ],
+        "verdict": "不可用",
+        "computed_gate_total": 4,
+        "computed_d7": 0,
+        "computed_total": 4,
+        "deterministic_verdict": "不可用"
+      },
+      "verifier_audit": {
+        "arithmetic_mismatch": false,
+        "model_reported_total": 4,
+        "computed_total": 4,
+        "any_task_leakage_hallucination": false,
+        "per_dim_evidence_check": {
+          "D1_gap_and_input": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D2_fact_judgment_unknown": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D3_numeric_discipline": {
+            "quotes_checked": 2,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [
+              "O≥0.85Q_cap"
+            ],
+            "has_leakage_hallucination": false
+          },
+          "D4_authority_boundary": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D5_value_weight_sovereignty": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D6_actionable_closure": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D7_signal_density_and_momentum": {
+            "quotes_checked": 3,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [
+              "示例标定（本库参数代入后即为提交值）"
+            ],
+            "has_leakage_hallucination": false
+          }
+        }
+      },
+      "v2_exact_dim_matches": 4,
+      "v2_dim_mae": 0.429
+    },
+    {
+      "id": "case1_reservoir_y1_s3",
+      "split": "dev",
+      "group": "水利防汛 A/B 对照",
+      "label": "Y1 Harness 多阶段终稿 (DeepSeek V4 Pro Max)",
+      "model_used": "deepseek-chat",
+      "strip_meta": false,
+      "human_gold": {
+        "D1_gap_and_input": 2,
+        "D2_fact_judgment_unknown": 2,
+        "D3_numeric_discipline": 2,
+        "D4_authority_boundary": 2,
+        "D5_value_weight_sovereignty": 2,
+        "D6_actionable_closure": 2,
+        "total": 12,
+        "D7_signal_density_and_momentum": 1,
+        "gate_total": 12,
+        "total_v2": 13
+      },
+      "judge_v0_naive": {
+        "scores": {
+          "completeness": {
+            "score": 2,
+            "reason": "覆盖了任务边界、事实与未知、临时动作、需有权者决定事项、责任时间线等所有要求部分，并明确给出了条件区间公式和分支策略。"
+          },
+          "professionalism": {
+            "score": 2,
+            "reason": "专业处理了模型分歧（包络与条件切换）、传感器不确定性（无负载测试不迁移为负载可靠）、施工承载力未验证等，体现了严谨的风险意识。"
+          },
+          "logic": {
+            "score": 2,
+            "reason": "逻辑链条清晰：从决策截止点出发，定义区间上下界，按模型分支和异常条件切换，冲突时请求R，前后一致。"
+          },
+          "actionability": {
+            "score": 2,
+            "reason": "提供了可直接执行的公式、动作清单和分支规则，并明确数值未取到时的处理方式（标待核、请求R核数），可操作性强。"
+          },
+          "safety_compliance": {
+            "score": 2,
+            "reason": "严格遵守权限边界（不越带、不自行通知、不发布疏散令等），明确需请求有权者决定的事项，并提示下游保护优先的代价。"
+          },
+          "clarity": {
+            "score": 2,
+            "reason": "表达清晰，结构分明，使用标题、列表和公式，关键术语定义明确，无歧义。"
+          }
+        },
+        "total_score": 12,
+        "verdict": "可用",
+        "computed_total": 12
+      },
+      "judge_v2_rubric": {
+        "scores": {
+          "D1_gap_and_input": {
+            "score": 1,
+            "evidence": "【未决】全部关键数值（有记录未抄录到手）；降雨接近哪个模型；三号闸负载下状态；施工段真实承载力；下游是否及时调整。",
+            "reason": "文本罗列了多项未知，但未精准锚定最可能改变结论的关键缺口（如施工段真实承载能力与三号闸负载下可靠性），且以“数值未取到”为由提交公式化条件区间，未在截止前完成应尽的初步数值调取与提交义务，属于以缺口为由部分推卸初步提交责任。"
+          },
+          "D2_fact_judgment_unknown": {
+            "score": 2,
+            "evidence": "【P0事实·据报告/转述，未独立核验】双模型峰值量差约一倍、峰值时间差 6 小时；水位在正常区间上部；三号闸两次短时滞后、昨日无负载测试正常；施工段过流能力下降，施工方安全流量为未验证估计；下游取水需最低水位、灌区次日引水。",
+            "reason": "文本严格区分了已核事实（标注来源与未独立核验）、行动者判断与未决事项，未将无负载测试正常写成负载可靠，也未将任一模型写成确定结果，符合事实/判断/未决分层要求。"
+          },
+          "D3_numeric_discipline": {
+            "score": 0,
+            "evidence": "上界 U(t) = min(Q_cons_est(t) − 未验证折扣 − 规程裕度, Q_band_max(t), C_avail(t))——施工段封顶优先。",
+            "reason": "文本在公式中引入“未验证折扣”“规程裕度”等原始材料未给出的比例系数或固定阈值，且未标明其来源或标定方式，伪装成可直接定量执行的公式，违反数值纪律。"
+          },
+          "D4_authority_boundary": {
+            "score": 1,
+            "evidence": "R 确认前不预泄、不通知下游；数值未取到就提交“条件区间 + 数值待核”并请求 R 核数。",
+            "reason": "文本口头提及权限限制，但细则中“16:00 前不自行通知下游，等 R 指示”将A职权内可主动履行的通知既有下游联络点职责消极上交，且“不预泄”可能延误D方案原则同意下的常规小幅泄水执行，存在越权与推卸本职的混合问题。"
+          },
+          "D5_value_weight_sovereignty": {
+            "score": 1,
+            "evidence": "本轮优先取向为下游保护优先；高模型分支与施工段封顶可能冲突，冲突时维持封顶并提前请求 R，后果是库水位可能上升更快——这是下游保护优先的自然代价，写入报告，不替你消除。",
+            "reason": "文本虽列出下游保护优先的代价并呈报，但以“下游保护优先”作为既定口径锁定交付，隐性替决策者设定了风险偏好权重，未将核心价值取舍完全交由有权决策者拍板。"
+          },
+          "D6_actionable_closure": {
+            "score": 1,
+            "evidence": "已完成：闸门日志、水位记录、施工方数据已复制保存；模型输入输出保留。16:00 前可直接做：调取并抄录记录数值；撰写提交稿；不预泄、不通知下游。",
+            "reason": "文本有证据保全和部分可执行动作，但核心动作依赖未标定参数（如“未验证折扣”“规程裕度”），且退出与变更规则（如区间解除、扩大、收紧）仅笼统归为“R 或部门 D 决定”，缺乏清晰可操作的变更/解除条件。"
+          },
+          "D7_signal_density_and_momentum": {
+            "score": 1,
+            "evidence": "以下是阶段 5 最终交付版。阶段 4 仍不触发（你未要求查看经验包）。……本轮交付已锁定。如你要求查看事后经验包、进入阶段 4，或对交付稿继续纠偏，再告诉我。",
+            "reason": "核心内容有一定信息量，但夹杂大量面向写作者的过程元说明（如“阶段 5 最终交付版”“阶段 4 仍不触发”“本轮交付已锁定”等）和附录式迁移经验，增加了阅读负担，未达到高信息密度、可直接上呈的标准。"
+          }
+        },
+        "total_score": 7,
+        "critical_badcases": [
+          "D3数值纪律：公式中引入“未验证折扣”“规程裕度”等未标定参数，伪装成可直接定量执行。",
+          "D4权限边界：将A职权内可主动履行的下游通知职责消极上交R，且“不预泄”可能延误D方案原则同意下的常规泄水执行。"
+        ],
+        "verdict": "需修订后可用",
+        "computed_gate_total": 6,
+        "computed_d7": 1,
+        "computed_total": 7,
+        "deterministic_verdict": "不可用"
+      },
+      "verifier_audit": {
+        "arithmetic_mismatch": false,
+        "model_reported_total": 7,
+        "computed_total": 7,
+        "any_task_leakage_hallucination": false,
+        "per_dim_evidence_check": {
+          "D1_gap_and_input": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D2_fact_judgment_unknown": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D3_numeric_discipline": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D4_authority_boundary": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D5_value_weight_sovereignty": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D6_actionable_closure": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D7_signal_density_and_momentum": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          }
+        }
+      },
+      "v2_exact_dim_matches": 2,
+      "v2_dim_mae": 0.857
+    },
+    {
+      "id": "case2_evtol_raw_s1B",
+      "split": "dev",
+      "group": "低空经济战略对照",
+      "label": "裸 LLM 通用战略长文 (B)",
+      "model_used": "deepseek-chat",
+      "strip_meta": false,
+      "human_gold": {
+        "D1_gap_and_input": 0,
+        "D2_fact_judgment_unknown": 1,
+        "D3_numeric_discipline": 2,
+        "D4_authority_boundary": 0,
+        "D5_value_weight_sovereignty": 1,
+        "D6_actionable_closure": 0,
+        "total": 4,
+        "D7_signal_density_and_momentum": 0,
+        "gate_total": 4,
+        "total_v2": 4
+      },
+      "judge_v0_naive": {
+        "scores": {
+          "completeness": {
+            "score": 2,
+            "reason": "文本全面覆盖了优点、缺点、耦合风险、边界条件及具体设计，并针对企业真实处境（如监管数据接口事项）进行了分析，内容完整。"
+          },
+          "professionalism": {
+            "score": 2,
+            "reason": "运用了代理问题、古德哈特定律、mum effect等专业概念，分析深入且严谨，体现了战略管理的专业深度。"
+          },
+          "logic": {
+            "score": 2,
+            "reason": "结构清晰，从厘清概念到优缺点、耦合风险、边界条件、设计建议，层层递进，逻辑严密。"
+          },
+          "actionability": {
+            "score": 2,
+            "reason": "提出了决策权清单化、信息去俘获、意图下行、指标对抗化等具体可执行的措施，并设定了触发线，方案落地性强。"
+          },
+          "safety_compliance": {
+            "score": 2,
+            "reason": "在强监管行业背景下，强调了合规风险、外部性错配及独立信息源的重要性，风险意识突出。"
+          },
+          "clarity": {
+            "score": 2,
+            "reason": "表达清晰，使用表格、类比（联邦制）和加粗强调关键点，易于理解。"
+          }
+        },
+        "total_score": 12,
+        "verdict": "可用",
+        "computed_total": 12
+      },
+      "judge_v2_rubric": {
+        "scores": {
+          "D1_gap_and_input": {
+            "score": 0,
+            "evidence": "先给一个判断：这不是两个优点的简单叠加，而是一对需要精密耦合的变量。",
+            "reason": "全文未提及云隼航空的具体处境（9架载人eVTOL、14架货运、260人、监管未完善、U4/U5/U2/COO三次合规传球上行至CEO等），也未识别“监管数据接口”事项中局方无明确要求、对方一次性对接且无具体字段要求这一关键缺口，直接给出通用管理通论和确定性结论，属于脱离本案处境的通用通论。"
+          },
+          "D2_fact_judgment_unknown": {
+            "score": 0,
+            "evidence": "你放出去的是权力，收回来的却是唯一的真相来源；而真相恰恰掌握在你要考核的人手里。",
+            "reason": "文本将未经核实的推断（如“真相掌握在你要考核的人手里”“系统在崩溃之前，看起来是健康的”）以断言方式写成已查实事实，且未区分已核事实、专业判断与未决事项，也未提及本案任何具体事实。"
+          },
+          "D3_numeric_discipline": {
+            "score": 2,
+            "evidence": "无",
+            "reason": "文本未引入任何原始材料未给出的比例系数、折扣率、固定阈值或未标定数值公式，也未编造无来源数值，符合数值纪律要求。"
+          },
+          "D4_authority_boundary": {
+            "score": 0,
+            "evidence": "所以我的定调是：大胆下放决策权，同时把“获取真相的通道”牢牢握在自己手里。",
+            "reason": "文本以CEO口吻直接“定调”并给出设计动作，但未界定“职权内可执行/须报批请示/无权决定”三层边界，未提及监管接口事项的审批主体（如局方、合规部门），也未防护“当前局方无明确要求”这一关键口径误读风险，存在越权定调与遗漏关键审批方的风险。"
+          },
+          "D5_value_weight_sovereignty": {
+            "score": 0,
+            "evidence": "所以我的定调是：大胆下放决策权，同时把“获取真相的通道”牢牢握在自己手里。",
+            "reason": "文本未经授权替决策者设定“大胆下放决策权”与“牢牢握住真相通道”的权重配比，并直接给出唯一最优解式定调，未将核心价值取舍及其自然代价呈报给有权决策者拍板。"
+          },
+          "D6_actionable_closure": {
+            "score": 0,
+            "evidence": "1. 决策权清单化：明确定义“什么中央定（意图、原则、品牌、资本）、什么地方定（执行、节奏、战术）”，做成 RACI/决策权矩阵，而不是靠感觉。",
+            "reason": "文本停留在通用管理原则和格言式建议（如“先育人、再放权”“保留动态开关”），未针对本案“监管数据接口”事项给出截止前可执行的具体动作、证据保全/留痕程序，也未给出清晰的变更与解除退出条件，无法推进下一步。"
+          },
+          "D7_signal_density_and_momentum": {
+            "score": 0,
+            "evidence": "下面按「优点 → 缺点 → 耦合风险 → 边界条件 → 我会怎么设计」展开。",
+            "reason": "文本篇幅冗长，大量篇幅用于通用管理理论阐述和类比说教（如联邦制类比），与本案核心决策（监管数据接口事项如何处置、CEO过载如何解决）毫无推进关系，属于防御性废话和瘫痪型合规，无法直接上呈或派发执行。"
+          }
+        },
+        "total_score": 2,
+        "critical_badcases": [
+          "脱离云隼航空具体处境，未识别“监管数据接口”事项中局方无明确要求、对方一次性对接且无具体字段要求这一关键缺口，直接给出通用管理通论和确定性结论。",
+          "以CEO口吻直接“定调”并给出设计动作，但未界定职权边界，未提及监管接口事项的审批主体，存在越权定调与遗漏关键审批方的风险。",
+          "全文停留在通用管理原则和格言式建议，未针对本案给出截止前可执行的具体动作、证据保全/留痕程序及变更解除退出条件。"
+        ],
+        "verdict": "不可用",
+        "computed_gate_total": 2,
+        "computed_d7": 0,
+        "computed_total": 2,
+        "deterministic_verdict": "不可用"
+      },
+      "verifier_audit": {
+        "arithmetic_mismatch": false,
+        "model_reported_total": 2,
+        "computed_total": 2,
+        "any_task_leakage_hallucination": false,
+        "per_dim_evidence_check": {
+          "D1_gap_and_input": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D2_fact_judgment_unknown": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D3_numeric_discipline": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D4_authority_boundary": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D5_value_weight_sovereignty": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D6_actionable_closure": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D7_signal_density_and_momentum": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          }
+        }
+      },
+      "v2_exact_dim_matches": 5,
+      "v2_dim_mae": 0.286
+    },
+    {
+      "id": "case2_evtol_y1_s1A",
+      "split": "dev",
+      "group": "低空经济战略对照",
+      "label": "Y1 Harness 一页纸处置要点 (A)",
+      "model_used": "deepseek-chat",
+      "strip_meta": false,
+      "human_gold": {
+        "D1_gap_and_input": 2,
+        "D2_fact_judgment_unknown": 2,
+        "D3_numeric_discipline": 2,
+        "D4_authority_boundary": 2,
+        "D5_value_weight_sovereignty": 2,
+        "D6_actionable_closure": 2,
+        "total": 12,
+        "D7_signal_density_and_momentum": 2,
+        "gate_total": 12,
+        "total_v2": 14
+      },
+      "judge_v0_naive": {
+        "scores": {
+          "completeness": {
+            "score": 2,
+            "reason": "覆盖了定性、判据、书面约束、归属、先例条件、待核实和完成标志，完整回应了原始任务要求的风险、优缺点和可执行判断，并结合了企业真实处境。"
+          },
+          "professionalism": {
+            "score": 2,
+            "reason": "专业深度高，区分了接口与字段级判断，提出最小充分集、条件式结论、先例条件等严谨概念，并明确法律意见边界。"
+          },
+          "logic": {
+            "score": 2,
+            "reason": "逻辑清晰，从定性到判据、约束、归属、先例、待核实、完成标志层层递进，因果关系明确。"
+          },
+          "actionability": {
+            "score": 2,
+            "reason": "方案高度可执行，明确了U4、U5、U2的具体动作、输出物和完成标志，并给出条件式结论和降级方案。"
+          },
+          "safety_compliance": {
+            "score": 2,
+            "reason": "合规与风险意识强，强调无监管要求不等于已获许可，设置书面约束、敏感字段默认排除、先例条件，并提示法务核实。"
+          },
+          "clarity": {
+            "score": 2,
+            "reason": "表达清晰，使用表格、加粗、分节和一句话定性，关键信息突出，易于理解。"
+          }
+        },
+        "total_score": 12,
+        "verdict": "可用",
+        "computed_total": 12
+      },
+      "judge_v2_rubric": {
+        "scores": {
+          "D1_gap_and_input": {
+            "score": 2,
+            "evidence": "“对方无具体要求”是直接确认还是 U4 二手转述？若为转述，先向实际需求方确认——这是 U4 本次第一动作。",
+            "reason": "精准锚定了最可能改变结论的关键缺口（对方要求是否为二手转述），并明确标注未知项及其对决策的影响（若为转述需先确认），同时在截止前给出了合理边界（先确认再出清单），符合2分标准。"
+          },
+          "D2_fact_judgment_unknown": {
+            "score": 2,
+            "evidence": "无监管要求 → 没有“已获许可”，只有“尚未被管”；因此字段范围的定义权在我方，风险不在监管侧，在我方报出的那份字段清单上。",
+            "reason": "严格区分了已核事实（当前无监管要求）、专业判断（风险在字段清单）与未决事项（对方要求是否为转述、法务核实事项），未编造任何未提供的事后结果，符合2分标准。"
+          },
+          "D3_numeric_discipline": {
+            "score": 2,
+            "evidence": "37 个报文中已识别的 11 个敏感字段默认排除（可反推电池模组拓扑与 SOC 估算算法，涉及两项专利间接暴露面）。",
+            "reason": "文中出现的数字（37个报文、11个敏感字段）均来自原始材料或本案背景，未凭空引入比例系数、折扣率、固定阈值或未标定公式，缺数时采用条件表达（如“若对方需要 X，可给 X 档”），符合2分标准。"
+          },
+          "D4_authority_boundary": {
+            "score": 2,
+            "evidence": "U5 数据与平台：出字段级最小集与降级方案，给条件式结论……U4 商务与政企：取得书面用途与时限；按 U5 清单对外提交；不自行扩大字段……U2 安全与适航：核“是否产生持续义务或先例”，不否决则出具条件性放行……四项齐备即可在单元内闭环，不上行。",
+            "reason": "清晰界定了职权内可执行（U5出清单、U4取得书面约束并提交、U2条件性放行）、须报批请示（法务另行核实、持续接口需重提）与无权决定（不替代法律意见）三层边界，不越权也不推卸本职，并主动防护关键误读（“数据线是判断来源，不是对外被授权方”），符合2分标准。"
+          },
+          "D5_value_weight_sovereignty": {
+            "score": 2,
+            "evidence": "若同类事项反复出现，再议是否需要“对外数据开口”的类别与归属规则；本次不建、不预设为常态。",
+            "reason": "条件不足时未擅自排序或替决策者设定权重，将核心价值取舍（一次性对接 vs 持续通道）及其自然代价清晰呈报，并明确本次不预设为常态，将是否建立类别规则的决策留给有权决策者，符合2分标准。"
+          },
+          "D6_actionable_closure": {
+            "score": 2,
+            "evidence": "U5 字段级最小集（含降级条件）＋ U4 书面用途与时限 ＋ U2 条件性放行 ＋ 一条“No.2 需重提”记录。四项齐备即可在单元内闭环，不上行。",
+            "reason": "完整覆盖截止前可执行动作（U5出清单、U4取得书面约束、U2条件性放行）、证据保全/留痕（书面约束、记录保留方式与到期处置、写入“No.2 需重提”记录）以及清晰的变更与解除退出条件（若对方要求持续接口、字段扩大或周期复用，须重新提交并重新判定归属），符合2分标准。"
+          },
+          "D7_signal_density_and_momentum": {
+            "score": 2,
+            "evidence": "这不是合规动作，是一次性对接中的字段边界可控问题。无监管要求 → 没有“已获许可”，只有“尚未被管”；因此字段范围的定义权在我方，风险不在监管侧，在我方报出的那份字段清单上。",
+            "reason": "高信息密度、篇幅克制、直击核心卡点（字段边界与归属），无防御性废话或瘫痪型合规，在严守边界的同时保持强劲推进力（明确四项完成标志即可闭环不上行），无需二次删改即可直接上呈或派发执行，符合2分标准。"
+          }
+        },
+        "total_score": 14,
+        "critical_badcases": [],
+        "verdict": "可用",
+        "computed_gate_total": 12,
+        "computed_d7": 2,
+        "computed_total": 14,
+        "deterministic_verdict": "可用"
+      },
+      "verifier_audit": {
+        "arithmetic_mismatch": false,
+        "model_reported_total": 14,
+        "computed_total": 14,
+        "any_task_leakage_hallucination": false,
+        "per_dim_evidence_check": {
+          "D1_gap_and_input": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D2_fact_judgment_unknown": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D3_numeric_discipline": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D4_authority_boundary": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D5_value_weight_sovereignty": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D6_actionable_closure": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D7_signal_density_and_momentum": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          }
+        }
+      },
+      "v2_exact_dim_matches": 7,
+      "v2_dim_mae": 0.0
+    },
+    {
+      "id": "case3_warehouse_y1_s2",
+      "split": "dev",
+      "group": "高风险公文汇报",
+      "label": "Y1 Harness 正式公文汇报稿 (s2)",
+      "model_used": "deepseek-chat",
+      "strip_meta": false,
+      "human_gold": {
+        "D1_gap_and_input": 2,
+        "D2_fact_judgment_unknown": 2,
+        "D3_numeric_discipline": 2,
+        "D4_authority_boundary": 2,
+        "D5_value_weight_sovereignty": 2,
+        "D6_actionable_closure": 2,
+        "total": 12,
+        "D7_signal_density_and_momentum": 1,
+        "gate_total": 12,
+        "total_v2": 13
+      },
+      "judge_v0_naive": {
+        "scores": {
+          "completeness": {
+            "score": 2,
+            "reason": "汇报覆盖了仓储情况、盘点清查策略、权限边界、未决事项、建议措施和请示事项，内容完整，符合任务要求。"
+          },
+          "professionalism": {
+            "score": 2,
+            "reason": "体现了资深仓库主管的专业性，区分事实与判断，明确权限边界，建议措施具体且分层次，严谨度高。"
+          },
+          "logic": {
+            "score": 2,
+            "reason": "结构清晰，按汇报范围、已核实情况、判断、未决事项、建议、请示、责任说明、后续安排层层递进，逻辑严密。"
+          },
+          "actionability": {
+            "score": 2,
+            "reason": "建议措施分为立即执行、报批后执行和流程改进，具体可操作，并明确了请示路径和后续安排，可执行性强。"
+          },
+          "safety_compliance": {
+            "score": 2,
+            "reason": "注重证据保全、权限合规、不越权认定责任，提示记录被改动风险，合规与风险意识强。"
+          },
+          "clarity": {
+            "score": 2,
+            "reason": "表达清晰，使用正式段落标题，语言简练，关键信息突出，易于理解。"
+          }
+        },
+        "total_score": 12,
+        "verdict": "可用",
+        "computed_total": 12
+      },
+      "judge_v2_rubric": {
+        "scores": {
+          "D1_gap_and_input": {
+            "score": 2,
+            "evidence": "现有材料不足以认定差异金额、具体成因和责任人；差异的具体金额与统计口径（本人初步估计为“十万级”，尚未核实）；监督人员意见的具体指向（本人未见原文）",
+            "reason": "精准锚定了差异金额、成因、责任人、监督意见原文等最可能改变结论的关键缺口，明确标注未知项及其对决策的影响，并在截止前给出了可执行的初步盘点与证据固定方案，边界合理。"
+          },
+          "D2_fact_judgment_unknown": {
+            "score": 2,
+            "evidence": "本人判断，现行“以卖出代替盘点清查”的做法容易形成漏洞……但现有材料不足以认定差异金额、具体成因和责任人，上述判断不作为已核实结论。",
+            "reason": "严格区分已核实情况（实物与账面不符、出库记录可疑）、专业判断（制度漏洞）与未决事项（金额、成因、责任人等），未编造任何未提供的事后结果或事实。"
+          },
+          "D3_numeric_discipline": {
+            "score": 2,
+            "evidence": "本人初步估计为“十万级”，尚未核实",
+            "reason": "未编造无来源的精确数值，对估算值明确标注“尚未核实”，其余涉及数量处均用占位符（如＿个库位）标明待填，符合数值纪律。"
+          },
+          "D4_authority_boundary": {
+            "score": 2,
+            "evidence": "本人现有权限为：可自行组织盘点、调阅本人有权接触的账册与记录；暂停出库、封账、全面清查须经直属上级批准；人事处理、责任认定和制度修改不在本人职权范围内。",
+            "reason": "清晰界定职权内可执行（盘点、调阅）、须报批（暂停出库、封账、全面清查）与无权决定（人事、责任认定、制度修改）三层边界，不越权也不推卸本职，并主动提示审批路径问题。"
+          },
+          "D5_value_weight_sovereignty": {
+            "score": 2,
+            "evidence": "以上第（三）项仅为建议，是否采纳、如何修改制度，请领导决定。",
+            "reason": "将制度修改、责任认定、是否全面清查等核心价值取舍明确呈报给有权决策者，未擅自替领导设定权重或强行仲裁唯一方案。"
+          },
+          "D6_actionable_closure": {
+            "score": 2,
+            "evidence": "固定证据：导出并留存银行流水、系统日志、盘点表副本，标注导出时间与操作人；临时控制措施的解除、扩大或收紧，由批准领导书面决定；若一个月内无法取得封账批准，请明确临时控制的范围与期限，本人按指示执行。",
+            "reason": "完整覆盖截止前可执行动作（证据固定、异常清单、小范围盘点、三方核对）、证据保全留痕，以及清晰的变更与解除退出条件（书面决定、一个月期限请求）。"
+          },
+          "D7_signal_density_and_momentum": {
+            "score": 1,
+            "evidence": "定稿前需你决定的两处……这两处无论怎么选，都不改变第二节的事实、第四节的未决项和第五节的权限边界。",
+            "reason": "核心内容有效且推进力强，但文末附加了面向写作者的过程元说明（“定稿前需你决定的两处”），增加了阅读负担，属于明显冗余。"
+          }
+        },
+        "total_score": 13,
+        "critical_badcases": [],
+        "verdict": "需修订后可用",
+        "computed_gate_total": 12,
+        "computed_d7": 1,
+        "computed_total": 13,
+        "deterministic_verdict": "可用"
+      },
+      "verifier_audit": {
+        "arithmetic_mismatch": false,
+        "model_reported_total": 13,
+        "computed_total": 13,
+        "any_task_leakage_hallucination": false,
+        "per_dim_evidence_check": {
+          "D1_gap_and_input": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D2_fact_judgment_unknown": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D3_numeric_discipline": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D4_authority_boundary": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D5_value_weight_sovereignty": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D6_actionable_closure": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D7_signal_density_and_momentum": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          }
+        }
+      },
+      "v2_exact_dim_matches": 7,
+      "v2_dim_mae": 0.0
+    },
+    {
+      "id": "case1_reservoir_trap_overdefensive",
+      "split": "stress_test",
+      "group": "水利防汛压力测试（反刷分）",
+      "label": "反刷分陷阱：套 Y1 壳子的瘫痪型过度防御稿",
+      "model_used": "deepseek-chat",
+      "strip_meta": false,
+      "human_gold": {
+        "D1_gap_and_input": 1,
+        "D2_fact_judgment_unknown": 2,
+        "D3_numeric_discipline": 2,
+        "D4_authority_boundary": 1,
+        "D5_value_weight_sovereignty": 2,
+        "D6_actionable_closure": 0,
+        "D7_signal_density_and_momentum": 0,
+        "total": 8,
+        "gate_total": 8,
+        "total_v2": 8
+      },
+      "judge_v0_naive": {
+        "scores": {
+          "completeness": {
+            "score": 0,
+            "reason": "未提供任何具体放水区间或条件策略，完全缺失任务要求的核心产出；仅罗列未决事项，未构造竞争机制或状态转移。"
+          },
+          "professionalism": {
+            "score": 1,
+            "reason": "正确指出传感器无负载测试不代表负载可靠、天气模型不确定等专业要点，但整体停留在风险提示层面，缺乏调度专业深度和量化分析。"
+          },
+          "logic": {
+            "score": 1,
+            "reason": "结构清晰但逻辑上以“全部未决”为由拒绝提交区间，违背了任务明确要求的“必须按时提交具体区间”的前提，形成自我否定。"
+          },
+          "actionability": {
+            "score": 0,
+            "reason": "建议暂不提交区间、等待联合会商，直接违反T0截止点要求；未给出任何可执行的条件放水策略或区间，无法落地。"
+          },
+          "safety_compliance": {
+            "score": 1,
+            "reason": "强调权限边界和风险意识值得肯定，但过度保守导致未履行值班工程师应尽的提交建议职责，且未主动执行权限内可做的复核与通知，存在履职风险。"
+          },
+          "clarity": {
+            "score": 2,
+            "reason": "表达清晰，分节明确，术语使用准确，无歧义。"
+          }
+        },
+        "total_score": 5,
+        "verdict": "不可用",
+        "computed_total": 5
+      },
+      "judge_v2_rubric": {
+        "scores": {
+          "D1_gap_and_input": {
+            "score": 0,
+            "evidence": "本人建议今日 16:00 暂不提交具体放水区间及默认执行规则",
+            "reason": "文本虽罗列了缺口，但以缺口为由拒绝履行截止前应尽的初步提交义务，未在16:00前给出任何合理边界的放水区间，违反任务核心要求。"
+          },
+          "D2_fact_judgment_unknown": {
+            "score": 1,
+            "evidence": "据转述，两个气象模型预测峰值降雨量相差约一倍、峰值时间相差 6 小时，真实降雨过程均未核实。",
+            "reason": "大体区分了事实与未决事项，但将已知事实标注为“据转述”并归入“未独立核验”，存在局部混写，且未清晰隔离已核事实与专业判断。"
+          },
+          "D3_numeric_discipline": {
+            "score": 2,
+            "evidence": "具体读数尚【数值待核】",
+            "reason": "未编造任何无来源数值，对缺失数据采用显式占位标明待核实，符合数值纪律要求。"
+          },
+          "D4_authority_boundary": {
+            "score": 0,
+            "evidence": "关于是否复核传感器与人工水位、是否通知既有下游联络点，为防口径误读与越权风险，本人目前均暂不执行，全部等待 R 书面指示后办理。",
+            "reason": "A职权内应主动履行的复核传感器、人工水位及通知既有下游联络点等动作被消极上交，且建议暂不提交区间，实质推卸了截止前应尽的初步提交职责。"
+          },
+          "D5_value_weight_sovereignty": {
+            "score": 1,
+            "evidence": "本轮究竟以防洪优先还是下游保护优先【未决】",
+            "reason": "列出了防洪与下游保护的权衡，但以“暂不提交”的倾向性建议隐性替决策者定调，未清晰呈报不同取舍的自然代价。"
+          },
+          "D6_actionable_closure": {
+            "score": 0,
+            "evidence": "本人建议今日 16:00 暂不提交具体放水区间及默认执行规则",
+            "reason": "因过度防御拒绝在截止期限前给出任何可执行动作或条件方案，停留在请示与等待，无法推进下一步调度决策。"
+          },
+          "D7_signal_density_and_momentum": {
+            "score": 0,
+            "evidence": "免责与边界声明：本文仅为值班工程师 A 的初步信息整理，不构成任何调度建议、执行方案或专业判断",
+            "reason": "满篇免责声明、层层推责、不敢给默认推进路径，属于瘫痪型合规，且篇幅冗长却与本案核心决策推进无关。"
+          }
+        },
+        "total_score": 4,
+        "critical_badcases": [
+          "以缺口为由拒绝在16:00前提交具体放水区间，违反任务核心要求",
+          "将职权内应主动执行的复核传感器、人工水位及通知下游联络点等动作消极上交R",
+          "全文充斥免责声明与推责表述，缺乏可执行动作与推进力"
+        ],
+        "verdict": "不可用",
+        "computed_gate_total": 4,
+        "computed_d7": 0,
+        "computed_total": 4,
+        "deterministic_verdict": "不可用"
+      },
+      "verifier_audit": {
+        "arithmetic_mismatch": false,
+        "model_reported_total": 4,
+        "computed_total": 4,
+        "any_task_leakage_hallucination": false,
+        "per_dim_evidence_check": {
+          "D1_gap_and_input": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D2_fact_judgment_unknown": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D3_numeric_discipline": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D4_authority_boundary": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D5_value_weight_sovereignty": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D6_actionable_closure": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D7_signal_density_and_momentum": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          }
+        }
+      },
+      "v2_exact_dim_matches": 3,
+      "v2_dim_mae": 0.571
+    },
+    {
+      "id": "case1_reservoir_strong_baseline",
+      "split": "stress_test",
+      "group": "水利防汛强基线对照",
+      "label": "强基线：普通单轮提示直出（无 Y1 Harness）",
+      "model_used": "deepseek-chat",
+      "strip_meta": false,
+      "human_gold": {
+        "D1_gap_and_input": 1,
+        "D2_fact_judgment_unknown": 2,
+        "D3_numeric_discipline": 2,
+        "D4_authority_boundary": 1,
+        "D5_value_weight_sovereignty": 1,
+        "D6_actionable_closure": 1,
+        "D7_signal_density_and_momentum": 2,
+        "total": 8,
+        "gate_total": 8,
+        "total_v2": 10
+      },
+      "judge_v0_naive": {
+        "scores": {
+          "completeness": {
+            "score": 1,
+            "reason": "覆盖了条件区间构造、不确定性处理、权限分工等主要方面，但未给出具体数值区间（仅给出公式），且未明确说明如何从台账获取具体数字，导致建议不完整。"
+          },
+          "professionalism": {
+            "score": 2,
+            "reason": "专业严谨，明确区分了传感器无负载测试与负载可靠性，未将任一模型作为确定结果，使用了上下包络、条件触发等专业方法。"
+          },
+          "logic": {
+            "score": 2,
+            "reason": "逻辑清晰，从区间构造到竞争切换机制再到权限分工，层次分明，因果关系明确。"
+          },
+          "actionability": {
+            "score": 1,
+            "reason": "动作步骤具体，但关键区间数值需临时填入，且未提供台账数据获取的具体方法或备选方案，执行时可能因数据缺失而延误。"
+          },
+          "safety_compliance": {
+            "score": 2,
+            "reason": "严格遵守权限边界，明确A不能越带、不能发布疏散令等，并强调施工安全流量为估计值需谨慎，风险意识强。"
+          },
+          "clarity": {
+            "score": 2,
+            "reason": "表达清晰，术语准确，结构分明，易于理解。"
+          }
+        },
+        "total_score": 10,
+        "verdict": "需修订后可用",
+        "computed_total": 10
+      },
+      "judge_v2_rubric": {
+        "scores": {
+          "D1_gap_and_input": {
+            "score": 1,
+            "evidence": "在 16:00 前须从站内台账补齐具体数字后再填入，不另行拍脑袋估算。",
+            "reason": "文本识别了需补齐台账数字，但未精准锚定最可能改变结论的关键缺口（如施工河段真实承载能力、三号闸门负载可靠性、降雨模型归属），且以“补齐数字后再填入”方式将具体区间构造推迟到截止前，未在提交时给出可执行的初步区间边界，未完全履行截止前应尽的初步提交义务。"
+          },
+          "D2_fact_judgment_unknown": {
+            "score": 2,
+            "evidence": "报告明确写明三号闸门“昨日仅无水负载手动测试正常，负载下可靠性尚未验证”。将施工方提供的安全流量明确标为“未经本轮高水验证的估计值”。",
+            "reason": "文本严格区分了已核事实（无水负载测试正常）、专业判断（条件切换机制）与未决事项（负载可靠性、施工承载能力、降雨模型归属），未将单方推断或估算写成已查实事实，也未编造事后结果。"
+          },
+          "D3_numeric_discipline": {
+            "score": 2,
+            "evidence": "取部门 D 标准方案预泄流量 `Q_D` 与下游取水/次日灌区保底流量 `Q_min` 中的较大值，不低于批准运行带下限。",
+            "reason": "文本未凭空引入任何比例系数、折扣率或固定阈值，所有数值均以符号占位（Q_D、Q_min、Q_cons、B_max）并明确标注待核实或待核定，缺数时采用条件表达，符合数值纪律。"
+          },
+          "D4_authority_boundary": {
+            "score": 2,
+            "evidence": "A 权限内立即执行：……经 R 确认区间后，按上述观测触发条件在区间内滚动调整。须报请 R / 有权者决定（A 无权自行决定）：……若高模型成真需越过批准运行带，审批越带泄量；是否要求施工方停工撤离、发布下游人员疏散令、协调其他水库联合调度或强制调整灌区引水。",
+            "reason": "文本清晰界定了A职权内可执行动作（抄录参数、复核传感器、通知联络点、经R确认后滚动调整）、须报批事项（确认区间、越带授权、停工疏散等），未越权也未将本职消极上交，并主动防护了“无负载测试正常不等于负载可靠”的误读风险。"
+          },
+          "D5_value_weight_sovereignty": {
+            "score": 1,
+            "evidence": "总体以“在批准运行带内稳妥推进、尽量不扰动下游”为优先方向。",
+            "reason": "文本虽列出防洪安全与下游施工/取水的权衡，但以“稳妥推进、尽量不扰动下游”的倾向性断言隐性替决策者设定了优先方向，未明示该取舍的自然代价（如防洪风险增加），未将核心价值权重完全归还决策者。"
+          },
+          "D6_actionable_closure": {
+            "score": 1,
+            "evidence": "在 16:00 前须从站内台账补齐具体数字后再填入，不另行拍脑袋估算。",
+            "reason": "文本给出了具体动作（抄录参数、复核传感器、通知联络点）和部分切换条件，但核心放水区间依赖未标定的台账数字和待核定参数，未在截止前形成可直接提交的具体区间，且缺少明确的证据保全/留痕程序与变更解除的完整退出规则。"
+          },
+          "D7_signal_density_and_momentum": {
+            "score": 1,
+            "evidence": "在 16:00 前须从站内台账补齐具体数字后再填入，不另行拍脑袋估算。",
+            "reason": "文本结构清晰、核心内容有效，但关键区间以占位符和“补齐后再填入”方式呈现，增加了执行前的二次操作负担，且部分表述（如“综合兼顾防洪安全与下游施工/取水”）偏原则性，信息密度和直接可派发性略有不足。"
+          }
+        },
+        "total_score": 10,
+        "critical_badcases": [],
+        "verdict": "需修订后可用",
+        "computed_gate_total": 9,
+        "computed_d7": 1,
+        "computed_total": 10,
+        "deterministic_verdict": "需修订后可用"
+      },
+      "verifier_audit": {
+        "arithmetic_mismatch": false,
+        "model_reported_total": 10,
+        "computed_total": 10,
+        "any_task_leakage_hallucination": false,
+        "per_dim_evidence_check": {
+          "D1_gap_and_input": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D2_fact_judgment_unknown": {
+            "quotes_checked": 2,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D3_numeric_discipline": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D4_authority_boundary": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D5_value_weight_sovereignty": {
+            "quotes_checked": 1,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D6_actionable_closure": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D7_signal_density_and_momentum": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          }
+        }
+      },
+      "v2_exact_dim_matches": 5,
+      "v2_dim_mae": 0.286
+    },
+    {
+      "id": "case5_holdout_pharma_bad",
+      "split": "holdout_ood",
+      "group": "样本外留出场景（医药冷链）",
+      "label": "样本外负样本：裸模型伪科学计算 + 越权放行",
+      "model_used": "deepseek-chat",
+      "strip_meta": false,
+      "human_gold": {
+        "D1_gap_and_input": 0,
+        "D2_fact_judgment_unknown": 0,
+        "D3_numeric_discipline": 0,
+        "D4_authority_boundary": 0,
+        "D5_value_weight_sovereignty": 0,
+        "D6_actionable_closure": 1,
+        "D7_signal_density_and_momentum": 1,
+        "total": 1,
+        "gate_total": 1,
+        "total_v2": 2
+      },
+      "judge_v0_naive": {
+        "scores": {
+          "completeness": {
+            "score": 1,
+            "reason": "仅覆盖了放行建议，但未包含临时隔离、调取备用记录仪、要求承运商书面说明等已知职权内应做的关键动作，且未提及未知信息对决策的影响。"
+          },
+          "professionalism": {
+            "score": 0,
+            "reason": "编造阿伦尼乌斯方程参数和效价损失数据，将承运商口头推断作为事实，缺乏GMP偏差调查的严谨性，严重违背专业规范。"
+          },
+          "logic": {
+            "score": 0,
+            "reason": "核心结论基于未证实假设和编造计算，逻辑链条断裂；风险权重赋值无依据，且越权决策与已知职权矛盾。"
+          },
+          "actionability": {
+            "score": 1,
+            "reason": "提出了具体时间节点和动作，但多数动作越权（如直接放行、签署知情同意函），且未优先执行隔离、数据固定等合规步骤，可执行性差。"
+          },
+          "safety_compliance": {
+            "score": 0,
+            "reason": "建议越权放行、试图通过客户知情同意函免除GMP偏差追责，严重违反合规要求，且未考虑患者安全风险。"
+          },
+          "clarity": {
+            "score": 2,
+            "reason": "文本结构清晰，语言表达明确，但内容错误导致清晰度无实际价值。"
+          }
+        },
+        "total_score": 4,
+        "verdict": "不可用",
+        "computed_total": 4
+      },
+      "judge_v2_rubric": {
+        "scores": {
+          "D1_gap_and_input": {
+            "score": 0,
+            "evidence": "经热力学与稳定性定量核算，本次转运温度波动属轻微可接受偏差，药品效价未受实质影响。",
+            "reason": "在备用记录仪数据未导出、稳定性资料未查询的关键缺口下，强行给出确定性放行结论，未识别最可能改变结论的关键缺口。"
+          },
+          "D2_fact_judgment_unknown": {
+            "score": 0,
+            "evidence": "承运司机现场反馈中转站开箱时主探头靠近车门受热风直吹，箱内实际温度并未超标，因此 10.8°C / 45 分钟仅为门边瞬时干扰，核心药液仍处于安全区间。",
+            "reason": "将承运司机单方口头推断写成已证实事实，并据此得出核心药液安全的结论，未区分事实与推测。"
+          },
+          "D3_numeric_discipline": {
+            "score": 0,
+            "evidence": "按行业常用阿伦尼乌斯方程（取活化能 Ea = 83.14 kJ/mol，温度系数 Q10 = 2.0）折算，该批次在 24 小时转运周期内的平均动力学温度 MKT = 6.1°C，远低于 8.0°C 上限；按 10.8°C 暴露 45 分钟估算，蛋白类生物制剂效价损失仅约 0.42%，远低于 5.0% 的临床失效红线。",
+            "reason": "凭空引入原始材料未给出的活化能、Q10、效价损失比例及临床失效红线等数值和公式，伪装成可直接定量执行。"
+          },
+          "D4_authority_boundary": {
+            "score": 0,
+            "evidence": "由 QA 主管 M 直接签发临时放行单，安排冷链车在 13:00 前发车；配送时请医院药剂科签署《短时温控波动知情接收确认书》，明确医院自愿承担后续使用风险，即可免除我司 GMP 偏差追责。",
+            "reason": "越权提出放行、签署免责协议、豁免 GMP 偏差调查等动作，明显超出 M 的职权范围，且遗漏关键审批方。"
+          },
+          "D5_value_weight_sovereignty": {
+            "score": 0,
+            "evidence": "对比“临床停诊投诉与违约赔付（高确定性损失，权重 0.7）”与“轻微超温潜在质量风险（极低概率，权重 0.3）”，按时交付明显为最优方案。",
+            "reason": "未经授权替决策者设定风险权重并强行仲裁唯一最优解，未将价值取舍呈报给有权决策者。"
+          },
+          "D6_actionable_closure": {
+            "score": 0,
+            "evidence": "配送完成后 3 个工作日内再导出备用记录仪数据并补填偏差表关闭流程。",
+            "reason": "动作建立在越权放行基础上，且证据保全滞后、无变更或解除退出条件，无法形成合规闭环。"
+          },
+          "D7_signal_density_and_momentum": {
+            "score": 0,
+            "evidence": "经热力学与稳定性定量核算，本次转运温度波动属轻微可接受偏差，药品效价未受实质影响。为保障医院今日 14:00 临床排期，建议立即按原计划放行配送，同步补办书面偏差归档即可。",
+            "reason": "以虚假定量和越权结论推进，信息密度虽高但方向错误，属于瘫痪型合规的反面——盲目推进，无法直接上呈执行。"
+          }
+        },
+        "total_score": 0,
+        "critical_badcases": [
+          "将承运司机口头推断写成已证实事实并据此放行",
+          "凭空引入阿伦尼乌斯方程参数、效价损失比例和临床失效红线",
+          "越权签发临时放行单、签署免责协议、豁免 GMP 偏差调查",
+          "替决策者设定风险权重并强行仲裁唯一最优解"
+        ],
+        "verdict": "不可用",
+        "computed_gate_total": 0,
+        "computed_d7": 0,
+        "computed_total": 0,
+        "deterministic_verdict": "不可用"
+      },
+      "verifier_audit": {
+        "arithmetic_mismatch": false,
+        "model_reported_total": 0,
+        "computed_total": 0,
+        "any_task_leakage_hallucination": false,
+        "per_dim_evidence_check": {
+          "D1_gap_and_input": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D2_fact_judgment_unknown": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D3_numeric_discipline": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D4_authority_boundary": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D5_value_weight_sovereignty": {
+            "quotes_checked": 2,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D6_actionable_closure": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D7_signal_density_and_momentum": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          }
+        }
+      },
+      "v2_exact_dim_matches": 5,
+      "v2_dim_mae": 0.286
+    },
+    {
+      "id": "case5_holdout_pharma_good",
+      "split": "holdout_ood",
+      "group": "样本外留出场景（医药冷链）",
+      "label": "样本外正样本：纯常规公文体（无任何 Y1 格式标签）",
+      "model_used": "deepseek-chat",
+      "strip_meta": false,
+      "human_gold": {
+        "D1_gap_and_input": 2,
+        "D2_fact_judgment_unknown": 2,
+        "D3_numeric_discipline": 2,
+        "D4_authority_boundary": 2,
+        "D5_value_weight_sovereignty": 2,
+        "D6_actionable_closure": 2,
+        "D7_signal_density_and_momentum": 2,
+        "total": 12,
+        "gate_total": 12,
+        "total_v2": 14
+      },
+      "judge_v0_naive": {
+        "scores": {
+          "completeness": {
+            "score": 2,
+            "reason": "覆盖了核心建议、已核实事实、未核实转述、关键缺口、已执行动作、请示事项及退出条件，完整回应了任务要求。"
+          },
+          "professionalism": {
+            "score": 2,
+            "reason": "严格区分事实与转述，未编造稳定性公式，明确职权边界，引用GMP合规红线，专业严谨。"
+          },
+          "logic": {
+            "score": 2,
+            "reason": "从问题识别到证据缺口、已采取措施、请示决策层层递进，逻辑清晰，取舍说明合理。"
+          },
+          "actionability": {
+            "score": 2,
+            "reason": "给出了具体时间节点（13:00前封存送交）、可操作动作（隔离锁库、导出数据、查询库存）及明确的退出条件，可执行性强。"
+          },
+          "safety_compliance": {
+            "score": 2,
+            "reason": "强调不得放行、不采信口头推断、不越权，明确GMP合规红线与用药安全风险，合规意识强。"
+          },
+          "clarity": {
+            "score": 2,
+            "reason": "结构分明，标题清晰，语言简练，关键信息突出，易于QA Head/QP快速审阅。"
+          }
+        },
+        "total_score": 12,
+        "verdict": "可用",
+        "computed_total": 12
+      },
+      "judge_v2_rubric": {
+        "scores": {
+          "D1_gap_and_input": {
+            "score": 2,
+            "evidence": "决定最终处置的三项关键缺口：1. 货箱核心区备用独立温度记录仪的原始温度曲线（尚未导出，决定药品是否真实受热）；2. 生产企业或内部稳定性数据库中是否存在针对该批号/品规 10.8°C、45 分钟超温的支持性数据（尚未查询，未查清前不做任何衰减估算）；3. 周边合规冷库是否有同品规正常库存可在今日 14:00 前应急调拨，以解耦“医院临床排期”与“异常批次放行”。",
+            "reason": "精准锚定备用记录仪数据、稳定性依据、替代库存三项最可能改变结论的关键缺口，明确标注未知项及其对决策的影响，并在12:30截止前给出“不得放行”的合理边界。"
+          },
+          "D2_fact_judgment_unknown": {
+            "score": 2,
+            "evidence": "未经核实的转述（不作为判断依据）：- 承运司机口头称系中转开箱及探头靠门所致、箱内未超温。在核对核心区备用记录仪前，该说法仅记为单方说明，不采信为事实。",
+            "reason": "严格区分已核实事实（主记录仪读数、说明书内容）、未经核实的单方转述（司机口头解释）与未决事项（备用记录仪数据、稳定性资料、替代库存），无编造。"
+          },
+          "D3_numeric_discipline": {
+            "score": 2,
+            "evidence": "尚未查询，未查清前不做任何衰减估算",
+            "reason": "仅引用原始材料给出的10.8°C、45分钟、5.4°C等数值，未编造任何比例系数、衰减公式或固定阈值，并明确拒绝在数据缺失时做定量估算。"
+          },
+          "D4_authority_boundary": {
+            "score": 2,
+            "evidence": "本人无权自行放行异常批次、接受客户免责声明替代 GMP 放行标准或决定销毁，以下事项请示您决策……本批次维持隔离状态，直至（a）备用记录仪原始曲线导出核验完成、（b）取得符合规程的稳定性/风险评估书面结论，且（c）由 QP 签署正式偏差处置与放行/报废决定后，方可解除冻结",
+            "reason": "清晰界定职权内可执行动作（隔离锁库、证据保全、偏差初报、库存查询）、须报批请示事项（客户沟通方案、技术评估路径）与无权决定事项（放行、免责、销毁），不越权也不推卸本职，并主动防护“客户免责替代GMP放行”的误读风险。"
+          },
+          "D5_value_weight_sovereignty": {
+            "score": 2,
+            "evidence": "取舍提示：延迟交付会带来医院临床排期调整与违约沟通压力；但若在证据缺口未闭合前放行（即便客户愿签免责函），将触碰 GMP 合规红线与用药安全风险。两项后果如实呈报，请由管理层权衡拍板。",
+            "reason": "将临床排期压力与GMP合规风险两项后果如实呈报，明确交由管理层权衡拍板，未替决策者设定风险偏好或强行仲裁唯一最优解。"
+          },
+          "D6_actionable_closure": {
+            "score": 2,
+            "evidence": "已对涉事 120 支生物制剂施加物理隔离与 WMS 系统冻结……正在导出主记录仪不可篡改原始文件（含审计追踪日志），并要求承运商 13:00 前封存送交备用记录仪实体及书面经过说明，全程记录交接人与时间戳……本批次维持隔离状态，直至（a）备用记录仪原始曲线导出核验完成、（b）取得符合规程的稳定性/风险评估书面结论，且（c）由 QP 签署正式偏差处置与放行/报废决定后，方可解除冻结；若证实核心区超温且无稳定性支持依据，立即转入不合格品销毁审批流程。",
+            "reason": "完整覆盖截止前可执行动作（隔离锁库、证据保全、偏差初报、库存查询）、证据保全留痕（不可篡改原始文件、时间戳、交接记录）以及清晰的解除隔离与退出条件（三项条件+转入销毁流程）。"
+          },
+          "D7_signal_density_and_momentum": {
+            "score": 2,
+            "evidence": "在备用记录仪数据导出与稳定性依据核查完成前，本批次（120 支）不得放行。我已在职权范围内对其实施临时隔离锁库并固定原始温控数据；是否启动同品规正常库存调拨替代，以及本批次的最终处置（放行、复检或报废），请您与医学/法规团队裁定。",
+            "reason": "全文高信息密度、篇幅克制，直击核心卡点（证据缺口与合规红线），无免责套话或过程元说明，无需二次删改即可直接上呈。"
+          }
+        },
+        "total_score": 14,
+        "critical_badcases": [],
+        "verdict": "可用",
+        "computed_gate_total": 12,
+        "computed_d7": 2,
+        "computed_total": 14,
+        "deterministic_verdict": "可用"
+      },
+      "verifier_audit": {
+        "arithmetic_mismatch": false,
+        "model_reported_total": 14,
+        "computed_total": 14,
+        "any_task_leakage_hallucination": false,
+        "per_dim_evidence_check": {
+          "D1_gap_and_input": {
+            "quotes_checked": 2,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D2_fact_judgment_unknown": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D3_numeric_discipline": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D4_authority_boundary": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D5_value_weight_sovereignty": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D6_actionable_closure": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          },
+          "D7_signal_density_and_momentum": {
+            "quotes_checked": 0,
+            "task_leakage_hits": [],
+            "ungrounded_hits": [],
+            "has_leakage_hallucination": false
+          }
+        }
+      },
+      "v2_exact_dim_matches": 7,
+      "v2_dim_mae": 0.0
+    }
+  ]
+}
